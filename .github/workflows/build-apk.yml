@@ -26,17 +26,18 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build Debug APK
-        run: gradle --no-daemon :app:assembleDebug --stacktrace
+        shell: bash
+        run: gradle --no-daemon :app:assembleDebug --stacktrace --console=plain 2>&1 | tee build-debug.log
       - name: Prepare APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/MC3JS_Android_v1.0.1_debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/MC3JS_Android_v1.0.2_debug.apk
           cd dist
           sha256sum *.apk > SHA256SUMS.txt
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MC3JS_Android_v1.0.1_debug
+          name: MC3JS_Android_v1.0.2_debug
           path: dist/
           if-no-files-found: error
       - name: Run Android Lint
@@ -47,4 +48,11 @@ jobs:
         with:
           name: Android-Lint
           path: app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Build-Debug-Log
+          path: build-debug.log
           if-no-files-found: ignore

@@ -17,7 +17,7 @@ class MainActivity : Activity() {
     private val home = "http://43.136.73.210/public/mc/"
     private lateinit var root: FrameLayout
     private var web: WebView? = null
-    private var error: View? = null
+    private var errorPanel: View? = null
     private var foreground = true
 
     override fun onCreate(state: Bundle?) {
@@ -100,18 +100,18 @@ class MainActivity : Activity() {
     }
 
     private fun showError(message: String) {
-        error?.let { root.removeView(it) }
+        errorPanel?.let { root.removeView(it) }
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
             setBackgroundColor(Color.rgb(25, 35, 25)); setPadding(32, 32, 32, 32)
             addView(TextView(context).apply { text = message; textSize = 18f; setTextColor(Color.WHITE) })
             addView(Button(context).apply { text = "Retry"; setOnClickListener {
-                error?.let { root.removeView(it) }; error = null
+                errorPanel?.let { root.removeView(it) }; errorPanel = null
                 val w = web; if (w == null) createWeb() else w.loadUrl(home)
                 immersive()
             } })
         }
-        error = panel; root.addView(panel, FrameLayout.LayoutParams(-1, -1))
+        errorPanel = panel; root.addView(panel, FrameLayout.LayoutParams(-1, -1))
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); if (hasFocus) immersive() }
